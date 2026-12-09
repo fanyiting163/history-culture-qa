@@ -1,6 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.api import admin, auth, chat, documents, feedback, health, kg
+from app.api.deps import get_current_user
+from app.models import User
+from app.schemas.auth import UserOut
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -12,8 +15,6 @@ api_router.include_router(feedback.router)
 api_router.include_router(admin.router)
 
 
-@api_router.get("/me", tags=["auth"])
-def me() -> None:
-    from app.api.errors import not_ready
-
-    not_ready("当前用户")
+@api_router.get("/me", response_model=UserOut, tags=["auth"])
+def me(user: User = Depends(get_current_user)) -> User:
+    return user
