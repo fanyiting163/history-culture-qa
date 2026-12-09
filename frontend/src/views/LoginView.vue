@@ -1,127 +1,103 @@
 <script setup lang="ts">
-import axios from 'axios'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuth } from '../hooks/useAuth'
+import LoginForm from './components/LoginForm.vue'
+import LoginHero from './components/LoginHero.vue'
 
-const router = useRouter()
-const { submitLogin, submitRegister } = useAuth()
-
-const username = ref('')
-const password = ref('')
-const loading = ref(false)
-const errorMessage = ref('')
-
-function extractErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    const detail = error.response?.data?.detail
-    if (typeof detail === 'string') {
-      return detail
-    }
-    if (Array.isArray(detail) && detail.length > 0 && typeof detail[0]?.msg === 'string') {
-      return detail[0].msg
-    }
-  }
-  return '请求失败，请稍后重试'
+type GraphNodeLabel = {
+  text: string
+  left: string
+  top: string
+  muted?: boolean
 }
 
-async function handleAuth(mode: 'login' | 'register') {
-  const trimmedUsername = username.value.trim()
-  if (!trimmedUsername || !password.value) {
-    errorMessage.value = '请填写账号和密码'
-    return
-  }
-
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    const payload = { username: trimmedUsername, password: password.value }
-    if (mode === 'login') {
-      await submitLogin(payload)
-    } else {
-      await submitRegister(payload)
-    }
-    await router.push('/chat')
-  } catch (error: unknown) {
-    errorMessage.value = extractErrorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
-
-function handleLogin() {
-  void handleAuth('login')
-}
-
-function handleRegister() {
-  void handleAuth('register')
-}
-
-function navigateBack() {
-  void router.push('/chat')
-}
+const graphNodeLabels: GraphNodeLabel[] = [
+  { text: '诗人', left: '18.4%', top: '24.3%' },
+  { text: '作品', left: '6.3%', top: '58.5%' },
+  { text: '意象', left: '19.5%', top: '63.2%' },
+  { text: '典故', left: '38.1%', top: '77.3%' },
+  { text: '朝代', left: '20.2%', top: '85%', muted: true },
+]
 </script>
 
 <template>
   <main class="login-page">
-    <el-card class="login-card">
-      <h1 class="login-card__title">账号登录</h1>
-      <p class="login-card__lead">使用账号登录或注册新用户，注册密码至少 8 位。</p>
-      <el-form label-position="top" @submit.prevent="handleLogin">
-        <el-form-item label="账号">
-          <el-input v-model="username" autocomplete="username" :disabled="loading" />
-        </el-form-item>
-        <el-form-item label="密码">
-          <el-input
-            v-model="password"
-            type="password"
-            show-password
-            autocomplete="current-password"
-            :disabled="loading"
-          />
-        </el-form-item>
-        <div class="login-card__actions">
-          <el-button type="primary" native-type="submit" :loading="loading">登录</el-button>
-          <el-button :loading="loading" @click="handleRegister">注册</el-button>
-          <el-button :disabled="loading" @click="navigateBack">返回</el-button>
-        </div>
-      </el-form>
-      <p v-if="errorMessage" class="login-card__error">{{ errorMessage }}</p>
-    </el-card>
+    <div class="login-page__stage" aria-hidden="true">
+      <span
+        v-for="label in graphNodeLabels"
+        :key="label.text"
+        class="login-page__node-label"
+        :class="{ 'login-page__node-label--muted': label.muted }"
+        :style="{ left: label.left, top: label.top }"
+      >
+        {{ label.text }}
+      </span>
+    </div>
+    <div class="login-page__content">
+      <login-hero class="login-page__hero" />
+      <login-form />
+    </div>
   </main>
 </template>
 
 <style scoped>
 .login-page {
+  position: relative;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
-  background: var(--el-bg-color-page);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--el-color-black);
 }
 
-.login-card {
-  width: 380px;
+/* 舞台与背景图同为 16:9，模拟 cover 铺满，使节点文字随图片缩放保持对齐 */
+.login-page__stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  transform: translate(-50%, -50%);
+  background: url('../assets/LoginView/login-bg.jpg') center / 100% 100% no-repeat;
 }
 
-.login-card__title {
-  margin: 0 0 8px;
-  font-size: var(--app-font-size-key-data);
+.login-page__node-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: var(--el-font-size-medium);
   font-weight: var(--app-font-weight-bold);
-  color: var(--el-text-color-primary);
+  color: var(--el-color-white);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--el-color-success) 80%, transparent);
+  white-space: nowrap;
 }
 
-.login-card__lead {
-  margin: 0 0 16px;
-  color: var(--el-text-color-secondary);
+.login-page__node-label--muted {
+  font-weight: var(--app-font-weight-regular);
+  color: color-mix(in srgb, var(--el-color-white) 70%, transparent);
+  text-shadow: none;
 }
 
-.login-card__actions {
+.login-page__content {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  min-height: 100vh;
+  padding: 0 13vw 0 9vw;
+  box-sizing: border-box;
 }
 
-.login-card__error {
-  margin: 16px 0 0;
-  color: var(--el-color-danger);
+.login-page__hero {
+  margin-top: -4vh;
+}
+
+@media (max-width: 991px) {
+  .login-page__content {
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+
+  .login-page__hero {
+    margin-top: 0;
+  }
 }
 </style>

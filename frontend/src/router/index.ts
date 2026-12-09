@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { TOKEN_STORAGE_KEY } from '../api/http'
+import { readToken } from '../api/http'
 import ChatView from '../views/ChatView.vue'
 import KnowledgeView from '../views/KnowledgeView.vue'
 import GraphView from '../views/GraphView.vue'
@@ -19,7 +19,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  const hasToken = Boolean(localStorage.getItem(TOKEN_STORAGE_KEY))
+  const hasToken = Boolean(readToken())
   if (!hasToken && to.path !== '/login') {
     return '/login'
   }

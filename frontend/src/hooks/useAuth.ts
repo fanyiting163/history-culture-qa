@@ -14,15 +14,15 @@ export function useAuth() {
     return store.loadMe()
   }
 
-  async function submitLogin(payload: AuthPayload): Promise<void> {
+  async function submitLogin(payload: AuthPayload, remember = true): Promise<void> {
     const result = await loginUser(payload)
-    store.setToken(result.access_token)
+    store.setToken(result.access_token, remember)
     await store.loadMe()
   }
 
-  async function submitRegister(payload: AuthPayload): Promise<void> {
+  async function submitRegister(payload: AuthPayload, remember = true): Promise<void> {
     const result = await registerUser(payload)
-    store.setToken(result.access_token)
+    store.setToken(result.access_token, remember)
     await store.loadMe()
   }
 

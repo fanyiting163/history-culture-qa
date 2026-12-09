@@ -2,19 +2,17 @@ import axios from 'axios'
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { fetchMe, type UserProfile } from '../api/auth'
-import { TOKEN_STORAGE_KEY } from '../api/http'
+import { readToken, writeToken } from '../api/http'
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string | null>(localStorage.getItem(TOKEN_STORAGE_KEY))
+  const token = ref<string | null>(readToken())
   const user = ref<UserProfile | null>(null)
   const loggedIn = computed(() => token.value !== null)
 
-  function setToken(value: string | null) {
+  function setToken(value: string | null, remember = true) {
     token.value = value
-    if (value) {
-      localStorage.setItem(TOKEN_STORAGE_KEY, value)
-    } else {
-      localStorage.removeItem(TOKEN_STORAGE_KEY)
+    writeToken(value, remember)
+    if (!value) {
       user.value = null
     }
   }
