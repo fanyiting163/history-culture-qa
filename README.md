@@ -1,6 +1,6 @@
 # 历史文化智能问答系统
 
-基于 RAG 与知识图谱的毕设项目。当前进度：语料已清洗成 JSONL；PostgreSQL（Docker `hcqa-pg`）已就绪；Alembic 迁移 `21ee30905463`（corpus and users）已执行，库中有 `poets` / `works` / `chunks` / `users`（以及 `alembic_version`）。三份 JSONL 尚未导入，JWT 登录还没做；向量问答与图谱仍返回 501。
+基于 RAG 与知识图谱的毕设项目。当前进度：语料已清洗成 JSONL；PostgreSQL（Docker `hcqa-pg`）已建表并导入语料（poets 3,675 / works 57,603 / chunks 60,172）。JWT 登录还没做；向量问答与图谱仍返回 501。
 
 ## 语料
 
@@ -8,7 +8,7 @@
 
 - RAG 主库：[chinese-poetry](https://github.com/chinese-poetry/chinese-poetry) commit `b8594f81`。只读 `全唐诗/poet.tang.*.json`（58 个，57,607 首）和 `全唐诗/authors.tang.json`（3,675 人）。同目录里的宋诗，以及仓库里的宋词、元曲等其他子集不入库
 - 入库：先清洗，再按繁体的作者、标题、正文去掉完全重复，最后用 OpenCC 转成简体。`title`、`author`、`paragraphs`、`name`、`desc` 是简体，对应的 `*_trad` 保留繁体原文。按 `b8594f81` 处理后是 57,603 首；正文为空的诗不产生 chunk。字段和统计见 [docs/SOURCE.md](docs/SOURCE.md)
-- 业务库表：`poets` / `works` / `chunks`（语料）与 `users`（登录），ORM 在 `backend/app/models/`，迁移在 `backend/migrations/`。字段与 [docs/corpus-scope.md](docs/corpus-scope.md) 对齐。表已建好，JSONL 尚未导入
+- 业务库表：`poets` / `works` / `chunks`（语料）与 `users`（登录），ORM 在 `backend/app/models/`，迁移在 `backend/migrations/`。字段与 [docs/corpus-scope.md](docs/corpus-scope.md) 对齐。语料三表已用 `scripts/load_corpus.py` 导入并核对通过
 - 图谱：后续再做，取约 50–150 位名家的轻量子集
 - 许可：诗文公有领域，JSON 整理 MIT，非商业教学使用
 
@@ -17,7 +17,7 @@
 - `frontend/`：Vue 3 + TypeScript + Vite + Pinia + Element Plus
 - `backend/`：FastAPI。路由按认证、知识库、问答、图谱、反馈、管理拆开；`app/db.py`、`app/models/` 与 Alembic（`migrations/`）已接 PostgreSQL
 - `docs/`：语料范围、数据来源与业务表字段说明
-- `scripts/`：`ingest_tang.py` 把全唐诗整理成 `data/processed/` 下的 `works.jsonl`、`poets.jsonl`、`chunks.jsonl`，并写出 `ingest_stats.json`。转换依赖见 `scripts/requirements.txt`（导入 PostgreSQL 的脚本尚未加入）
+- `scripts/`：`ingest_tang.py` 生成 JSONL 与 `ingest_stats.json`；`load_corpus.py` 把三份 JSONL 导入 PostgreSQL。转换依赖见 `scripts/requirements.txt`
 - `data/`：本地数据目录，`raw/` 和 `processed/` 不进仓库
 
 ## 本地启动
@@ -88,18 +88,20 @@ npm run dev
 
 打开 <http://localhost:5173>。开发服务器把 `/api` 代理到 `8000`。
 
-### 5. 语料 JSONL
+### 5. 语料 JSONL 与导入
 
 按 [docs/SOURCE.md](docs/SOURCE.md) 拉到 `data/raw/chinese-poetry` 后，在仓库根目录执行。OpenCC 不在后端依赖里，要单独装：
 
 ```powershell
 .\backend\.venv\Scripts\python.exe -m pip install -r scripts/requirements.txt
 .\backend\.venv\Scripts\python.exe scripts/ingest_tang.py
+.\backend\.venv\Scripts\python.exe scripts/load_corpus.py
 ```
+
+表里已有语料、需要重导时加 `--recreate`（只清空 `chunks` / `works` / `poets`，不动 `users`）。导入后行数应为 poets 3,675、works 57,603、chunks 60,172。
 
 ## 这一阶段还没有的能力
 
-- 把三份 JSONL 导入 PostgreSQL（`poets` / `works` / `chunks` 仍为空表）
 - 注册登录和 JWT（`/api/me` 仍返回 501）
 - 文档上传、切分、向量库
 - 流式问答

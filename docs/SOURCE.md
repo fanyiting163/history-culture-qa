@@ -57,4 +57,16 @@ Alembic 初始迁移 `21ee30905463`（`corpus and users`）已执行。库中现
 .\.venv\Scripts\alembic.exe upgrade head
 ```
 
-下一步：把 `data/processed/` 下三份 JSONL 导入 `poets` / `works` / `chunks`，核对条数与上表一致（作者 3,675、诗 57,603、chunk 60,172）。导入脚本尚未加入仓库。
+已用 `scripts/load_corpus.py` 导入并核对通过：
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/load_corpus.py
+```
+
+| 表 | 行数 |
+| --- | --- |
+| poets | 3,675 |
+| works | 57,603（其中 `poet_id` 为空 946） |
+| chunks | 60,172（work 57,599 + poet_bio 2,573） |
+
+抽查：`游后湖赏莲花` / `遊後湖賞蓮花`。重导加 `--recreate`（不动 `users`）。
