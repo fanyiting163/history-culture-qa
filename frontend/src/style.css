@@ -1,8 +1,10 @@
 body {
   margin: 0;
-  background: #ffffff;
-  color: #1f2328;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-size-content);
+  line-height: var(--app-line-height-normal);
 }
 
 #app {
@@ -11,6 +13,6 @@ body {
 
 h1 {
   margin: 0 0 8px;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: var(--app-font-size-key-data);
+  font-weight: var(--app-font-weight-bold);
 }

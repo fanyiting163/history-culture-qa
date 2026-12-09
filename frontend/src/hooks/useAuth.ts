@@ -1,13 +1,30 @@
 import { storeToRefs } from 'pinia'
+import { loginUser, registerUser, type AuthPayload } from '../api/auth'
 import { useAuthStore } from '../stores/auth'
 
 export function useAuth() {
   const store = useAuthStore()
-  const { loggedIn } = storeToRefs(store)
+  const { loggedIn, user } = storeToRefs(store)
 
-  function logout() {
+  function logoutUser(): void {
     store.setToken(null)
   }
 
-  return { loggedIn, logout }
+  function loadCurrentUser() {
+    return store.loadMe()
+  }
+
+  async function submitLogin(payload: AuthPayload): Promise<void> {
+    const result = await loginUser(payload)
+    store.setToken(result.access_token)
+    await store.loadMe()
+  }
+
+  async function submitRegister(payload: AuthPayload): Promise<void> {
+    const result = await registerUser(payload)
+    store.setToken(result.access_token)
+    await store.loadMe()
+  }
+
+  return { loggedIn, user, logoutUser, loadCurrentUser, submitLogin, submitRegister }
 }
