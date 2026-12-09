@@ -21,7 +21,9 @@
 
 ## 业务库表（ORM）
 
-对应代码在 `backend/app/models/`。连接串见仓库根目录 `.env` 的 `DATABASE_URL`（默认连 Docker 容器 `hcqa-pg`）。当前只写好了模型，尚未用 Alembic 建表，也尚未从 JSONL 导入。
+对应代码在 `backend/app/models/`，迁移在 `backend/migrations/versions/21ee30905463_corpus_and_users.py`。连接串见仓库根目录 `.env` 的 `DATABASE_URL`（默认连 Docker 容器 `hcqa-pg`）。
+
+Alembic `upgrade head` 已执行，四张业务表与 `alembic_version` 已在库中；`poets` / `works` / `chunks` 尚未从 JSONL 导入数据，`users` 仍为空（等注册登录）。
 
 | 表 | 主键 | 主要字段 | 说明 |
 | --- | --- | --- | --- |

@@ -51,4 +51,10 @@ OpenCC 按常用简体转换，一个繁体字对应多个简体字时（如「�
 
 PostgreSQL 17 跑在 Docker 容器 `hcqa-pg`（用户 / 密码 / 库名均为 `hcqa`，端口 `5432`）。ORM 表结构见 [corpus-scope.md](corpus-scope.md#业务库表orm)。
 
-下一步是：用 Alembic 建表 → 把 `data/processed/` 下三份 JSONL 导入 `poets` / `works` / `chunks` → 核对条数与上表一致。导入脚本尚未加入仓库。
+Alembic 初始迁移 `21ee30905463`（`corpus and users`）已执行。库中现有表：`alembic_version`、`poets`、`works`、`chunks`、`users`。换机重建后在 `backend/` 执行：
+
+```powershell
+.\.venv\Scripts\alembic.exe upgrade head
+```
+
+下一步：把 `data/processed/` 下三份 JSONL 导入 `poets` / `works` / `chunks`，核对条数与上表一致（作者 3,675、诗 57,603、chunk 60,172）。导入脚本尚未加入仓库。
