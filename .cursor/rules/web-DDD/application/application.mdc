@@ -1,0 +1,210 @@
+---
+description: 前端 Application 层构建规则；仅约束 frontend/
+globs:
+  - frontend/**/application/**/*
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 下的前端编码。
+- **不约束** `backend/`、`scripts/`、`docs/`、`data/` 以及 Python / FastAPI / 数据库相关改动。
+- 处理后端任务时忽略本规则。
+
+# Application层构建规则
+
+## 基本规则
+- 扫描与生成范围限定在 `frontend/` 内的 application 目录
+- 先根据工程模块名称 `${module}` 扫描目录，如果不知道工程模块名称，则提醒用户告知, 不做后续操作
+- 获取到目录后，在 application 下进行构建，不要超出这个目录范围
+- 生成完成后需要用户检查，不要有其他的动作
+- 从代码模版中找到对应模版参考，根据实际业务调整
+- 不清楚业务逻辑不要乱生成代码，可以先生成 method 但不填充业务逻辑进行占位
+
+## 目录结构
+```
+application/
+├── services/            # Service实现类
+├── commands/           # 命令执行器，命名以Command结尾
+├── queries/            # 查询执行器，命名以Command结尾  
+└── co/                # 对象转换器
+```
+
+## 命名规范
+- **Service实现类**: 以业务概念+Service命名 (如: DeviceService, UserService)
+- **命令执行器**: 以业务概念+Cmd+Exe命名 (如: UserCreateCmdExe, UserUpdateCmdExe)
+- **查询执行器**: 以业务概念+Qry+Exe命名 (如: UserQryExe, UserListQryExe)
+- **co**: 以业务概念+Co命名 (如: UserCo, OrderCo)
+
+## 代码模板
+
+### Service实现类模板
+```typescript
+import { Create${module}Command } from '../commands/Create${module}Command';
+import { Update${module}Command } from '../commands/Update${module}Command';
+import { Delete${module}Command } from '../commands/Delete${module}Command';
+import { Get${module}Query } from '../queries/Get${module}Query';
+import { List${module}Query } from '../queries/List${module}Query';
+import { Page${module}Query } from '../queries/Page${module}Query';
+import type { Create${module}Co, Create${module}ResponseCo } from '../co/Create${module}Co';
+import type { Update${module}Co, Update${module}ResponseCo } from '../co/Update${module}Co';
+import type { ${module}QueryCo, ${module}QueryResponseCo } from '../co/${module}QueryCo';
+import { ${module}ApiClient } from '../../client/${module}ApiClient';
+
+/**
+ * 组织机构应用服务
+ * 作为组织机构管理的应用服务门面，协调命令和查询对象
+ */
+export class ${module}Service {
+  private create${module}Command: Create${module}Command;
+  private update${module}Command: Update${module}Command;
+  private delete${module}Command: Delete${module}Command;
+  private get${module}Query: Get${module}Query;
+  private lit${module}Query: List${module}Query;
+  private page${module}Query: Page${module}Query;
+  private apiClient: ${module}ApiClient;
+
+  constructor(apiClient?: ${module}ApiClient) {
+    this.apiClient = apiClient || new ${module}ApiClient();
+    this.create${module}Command = new Create${module}Command(this.apiClient);
+    this.update${module}Command = new Update${module}Command(this.apiClient);
+    this.delete${module}Command = new Delete${module}Command(this.apiClient);
+    this.get${module}Query = new Get${module}Query(this.apiClient);
+    this.list${module}Query = new List${module}Query(this.apiClient);
+    this.page${module}Query = new Page${module}Query(this.apiClient);
+  }
+
+  async create${module}(co: Create${module}Co): Promise<Create${module}ResponseCo> {
+    return await this.create${module}Command.execute(co);
+  }
+
+  async update${module}(co: Update${module}Co): Promise<Update${module}ResponseCo> {
+    return await this.update${module}Command.execute(co);
+  }
+
+  async delete${module}(id: number): Promise<any> {
+    return await this.delete${module}Command.execute({ id });
+  }
+
+  async query${module}(co: ${module}QueryCo): Promise<any> {
+    return await this.get${module}Query.execute(co);
+  }
+
+  async list${module}s(co: ${module}QueryCo): Promise<any> {
+    return await this.list${module}Query.execute(co);
+  }
+
+  async page${module}s(co: ${module}QueryCo): Promise<any> {
+    return await this.page${module}Query.execute(co);
+  }
+
+}
+
+```
+
+### 命令执行器模板
+```typescript
+import { ${module} } from '../co/${module}';
+import type { Create${module}Co, Create${module}ResponseCo } from '../co/Create${module}Co';
+import { ${module}ApiClient } from '../services/${module}ApiClient';
+
+export class Create${module}Command {
+  private apiClient: ${module}ApiClient;
+
+  constructor(apiClient?: ${module}ApiClient) {
+    this.apiClient = apiClient || new ${module}ApiClient();
+  }
+
+  async execute(co: Create${module}Co): Promise<any> {
+    try {
+      const ${module} = new ${module}(co);
+      // 验证组织机构数据
+      const errors = ${module}.validate();
+      if (errors.length > 0) {
+        return ;
+      }
+      // 调用API创建组织机构
+      return await this.apiClient.create${module}(co);
+    } catch (error) {
+      return {
+        id: 0,
+        successful: false,
+        message: `创建失败: ${error instanceof Error ? error.message : '未知错误'}`
+      };
+    }
+  }
+
+  /**
+   * 验证创建组织机构的数据
+   */
+  async validate(co: Create${module}Co): Promise<{ isValid: boolean; errors: string[] }> {
+    // 创建临时实体进行验证
+    const ${module} = new ${module}(co);
+
+    const errors = ${module}.validate();
+
+    return {
+      isValid: errors.length === 0,
+      errors
+    };
+  }
+}
+
+```
+
+### 查询执行器模板
+```typescript
+import type { ${module}QueryCo, ${module}QueryResponseCo} from '../co/${module}QueryCo';
+import { ${module}ApiClient } from '../services/${module}ApiClient';
+
+/**
+ * 获取组织机构查询
+ * 处理获取组织机构树形结构的查询用例
+ */
+export class Get${module}Query {
+  private apiClient: ${module}ApiClient;
+
+  constructor(apiClient?: ${module}ApiClient) {
+    this.apiClient = apiClient || new ${module}ApiClient();
+  }
+
+ 
+  async execute(co: ${module}QueryCo): Promise<${module}QueryResponseCo> {
+    try {
+      return await this.apiClient.get${module}(co);;
+    } catch (error) {
+      throw new Error(`获取失败: ${error instanceof Error ? error.message : '未知错误'}`);
+    }
+  }
+}
+
+```
+
+## 构建指导
+
+### 1. Service实现类生成步骤
+1. 根据业务模块创建对应的Service类
+2. 实现对应的Service接口
+3. 注入所需的执行器
+4. 委托给对应的执行器处理业务逻辑
+
+### 2. 命令执行器生成步骤
+1. 创建命令执行器类，命名以Command结尾
+3. 实现execute方法，包含参数验证、业务逻辑
+4. 使用领域对象进行业务操作
+
+### 3. 查询执行器生成步骤
+1. 创建查询执行器类，命名以Query结尾
+2. 实现execute方法，包含查询条件构建、数据查询
+
+### 4. 事务管理
+- 事务边界控制在Service层
+
+### 5. 异常处理
+- 在Application层捕获并处理异常
+
+## 注意事项
+- Application层只负责业务流程编排，不包含具体业务逻辑
+- 保持事务边界的清晰性
+- 从代码模版中找到对应模版参考，根据实际业务调整
+- 不清楚业务逻辑不要乱生成代码，可以先生成 method 但不填充业务逻辑进行占位

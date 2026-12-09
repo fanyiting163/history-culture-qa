@@ -1,0 +1,57 @@
+---
+description: 前端 DDD 简单领域模型；仅约束 frontend/
+globs:
+  - frontend/**/*
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 下的前端分层与领域建模。
+- **不约束** `backend/`、`scripts/`、`docs/`、`data/` 及 Python 后端实现。
+- 分层目录默认落在 `frontend/src/`（可按模块放在 `frontend/src/framework/` 或业务模块下）。
+
+# DDD 核心架构原则
+
+## 1. 分层架构 (Domain-Driven Design)
+
+### Application层 (应用服务层)
+- **职责**: 业务流程编排，事务管理
+- **包含**:
+  - 应用服务 (Application Service) - 业务流程编排
+  - 命令执行器 (Command Executor) - 命令处理
+  - 查询执行器 (Query Executor) - 查询处理
+  - 实体对象 (DTO) - 对象转换
+
+### Client (API调用层)
+- **职责**: 技术实现，数据访问
+- **包含**:
+  - API 实现（HTTP 客户端调用本项目 FastAPI，路径以 `/api` 为准）
+- **规则**: 实现 Service 层定义的接口；不在此层写 Vue 模板逻辑
+
+### Hooks层 (Vue-hook)
+- **职责**: 能导出相应内容供 vue 文件调用
+- **包含**:
+  - 生命周期调用
+  - 数据双向绑定
+- **规则**: 只能通过 Application 层访问业务逻辑
+
+## 2. 最佳实践
+
+### 领域事件
+- 使用领域事件进行聚合间通信
+- 事件应该表达业务含义，不是技术细节
+- 事件处理应该在 Application 层
+
+### 命名规范
+- 聚合根: 以业务概念命名 (如: Order, User)
+- 实体: 以业务概念命名 (如: OrderItem, UserProfile)
+- 值对象: 以概念命名 (如: Money, Address)
+- 应用服务: 以业务用例命名 (如: CreateOrderService)
+
+### 推荐的做法
+- 使用领域事件进行聚合间通信
+- 通过 Client 抽象外部依赖
+- 在 Application 层管理事务边界
+- 使用值对象封装业务概念
+- 保持 Domain 层的纯净性

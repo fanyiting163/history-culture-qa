@@ -1,0 +1,50 @@
+---
+description: 前端 DDD 模块目录生成；仅约束 frontend/
+globs:
+  - frontend/**/*
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 目录结构生成与调整。
+- **不约束** `backend/`、`scripts/`、数据库迁移或 Python 包结构。
+- 所有新建目录必须位于 `frontend/src/` 之下。
+
+# DDD 模块目录生成规则
+
+1. 检查 `frontend/src` 下是否有 `framework` 文件夹，没有则创建 `framework` 文件夹
+2. 让用户录入 artifactId `${artifactId}`, `${bizname}`, 模块名称 `${module}`，如果缺失任何一项，则不进行后续操作
+3. 然后根据 artifactId-bizname 生成一个目录
+4. 在 `${artifactId}-${bizname}` 目录下创建以下 3 个独立的前端分层目录，每个对应一个 DDD 层：
+  - `frontend/src/framework/${artifactId}-${bizname}/${module}/application` - 应用服务层
+  - `frontend/src/framework/${artifactId}-${bizname}/${module}/client` - 客户端接口层
+  - `frontend/src/framework/${artifactId}-${bizname}/${module}/hooks` - hook 模块
+5. 确保模块依赖关系正确，符合 DDD 分层架构原则
+6. 保持各层职责清晰，避免跨层依赖
+7. 遵循命名规范，保持代码一致性
+8. 只生成模块的目录结构不要生成代码，目录生成完成后就停止，不要有其他动作。
+
+## 多模块目录结构模板
+
+```
+frontend/src/framework/
+└── ${artifactId}-${bizname}/
+    └── ${module}/
+        ├── application/             # 应用层 - 业务逻辑和用例
+        │   ├── commands/
+        │   ├── queries/
+        │   ├── services/
+        │   └── co/
+        ├── client/                  # 客户端接口层
+        ├── hooks/                   # Vue Hooks
+        └── index.ts                 # 模块导出
+```
+
+## 第一次构建指导
+
+### 生成步骤
+1. 按照 asims-${version}.md 文件进行构建（若本仓库无该文件，先向用户确认文档路径）
+2. 按照 asims-${version}.md 文件名，asims 即为 ${artifactId}
+3. 按照文件中的一级标题生成 ${module}，把一级标题中的中文翻译成英文；菜单、登录认证类模块以 resource 为 ${bizname}，其余以 system 为 ${bizname}
+4. 添加必要的注释说明

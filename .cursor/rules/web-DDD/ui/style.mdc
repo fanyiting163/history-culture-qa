@@ -1,0 +1,71 @@
+---
+description: 前端样式规范；仅约束 frontend/ 下 CSS/Less/SCSS 与 Vue style
+globs:
+  - frontend/**/*.css
+  - frontend/**/*.less
+  - frontend/**/*.scss
+  - frontend/**/*.vue
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 下的前端编码。
+- **不约束** `backend/`、`scripts/`、`docs/`、`data/` 以及 Python / FastAPI / 数据库相关改动。
+- 处理后端任务时忽略本规则。
+
+# 样式与主题定制规则
+
+## 适用范围
+- 仅适用于 `frontend/` 下独立的 `css`、`less`、`scss` 文件，以及 `frontend/**/*.vue` 内的 `<style>` 块。
+- 生成、修改或审查样式前，必须先读取 `.cursor/rules/web-DDD/ui/var.css`，严格使用其中 Token；改运行时主题时同步 `frontend/src/styles/var.css`（若尚未创建则先在 frontend 内创建）。
+- 格式化以项目现有 `stylelint`、`prettier`、Element Plus 规范为准，不新增冲突规则。
+
+## 文字与排版
+- Token 见 `var.css` 1.1 节：`--app-font-family`、`--app-font-weight-regular` / `--app-font-weight-bold`、`--app-line-height-normal`/ `--app-line-height-compact`。
+- 三种语义字号：重点主数据 `--app-font-size-key-data`+ Bold；小标题 `--app-font-size-subtitle`+ Bold；内容 `--app-font-size-content`+ Regular。
+- 优先用语义类 `.app-text-key-data`、`.app-text-subtitle`、`.app-text-content`；紧凑场景加 `--compact` 切换行高 1.3。
+- Element Plus 字号/字重/行高已映射上述 Token；禁止硬编码 `font-family`、`font-size: 13px`、`font-weight: 500/600` 等。
+
+## 颜色与主题
+- 换肤维度：`data-theme="dark"`（明暗，`useThemeStore`）与 `data-primary-theme="blue"|"green"`（主色，默认 blue）。
+- 设计 Token（见 `var.css`）：`--app-primary*`、`--app-neutral-100~900`、`--app-color-warning` / `--app-color-alert`；业务只用 `var(--el-*)` 或 `--app-*`，禁止 Hex/RGB/HSL。
+- 常用映射：文本 `--el-text-color-*`；背景 `--el-bg-color*`；边框/填充 `--el-border-color*`、`--el-fill-color*`；品牌色 `--el-color-primary`（基准）、`light-3`（悬停）、`dark-2`（点击）、`light-7`/`light-9`（透明底）。
+- 暗黑模式依赖 `:root[data-theme="dark"]` 变量切换，组件内不硬编码暗色；局部微调限定容器，如 `:root[data-theme="dark"] .custom-card`。
+- 禁止不可解释的魔术值（如 `z-index: 9999`）；确需特殊值须补充原因。
+
+## 布局与选择器
+- 页面布局优先使用 Flex、Grid 或 Element Plus 布局组件，禁止使用 `float` 搭建现代页面结构。
+- `position: absolute` 仅用于浮层、角标、遮罩等明确场景，不要用定位堆叠主体布局。
+- Less/SCSS 嵌套不超过 3 层；超过时拆分 class、组件或结构。
+- class 命名使用BEM 风格，描述业务结构，不用颜色、尺寸或展示效果命名。
+- 避免直接使用标签选择器控制深层结构，防止选择器权重膨胀。
+
+## Element Plus 覆盖
+- 优先通过组件 props、全局主题变量或业务容器 class 控制样式；`scoped` 内覆盖用 `:deep()` 并限定容器。
+- 禁止业务局部随意覆盖全局组件变量；禁止全局覆盖 `.el-*`（主题/公共样式入口除外）。
+- `ElMessage`：Token 定义于 `var.css`，样式覆盖于 `frontend/src/styles/el-message.css`，须在 `frontend/src/main.ts` 中于 EP message css 之后引入；业务直接调用 `ElMessage` 即可。
+
+## 响应式
+- `@media` 就近写在对应选择器内；断点对齐 EP：`xs` <768、`sm` >=768、`md` >=992、`lg` >=1200、`xl` >=1920。
+- 优先栅格/Flex/Grid 流式布局；不用 `display: none` 隐藏关键信息，辅助显隐用 EP 工具类如 `.hidden-xs-only`。
+
+## 示例
+
+```less
+/* 推荐 */
+.user-card-panel {
+  background: var(--el-bg-color-overlay);
+  border: 1px solid var(--el-border-color-light);
+
+  &__title {
+    font-size: var(--app-font-size-subtitle);
+    font-weight: var(--app-font-weight-bold);
+    color: var(--el-text-color-primary);
+  }
+}
+
+/* 避免：硬编码色值、过深嵌套、魔术 z-index */
+.bad-card { background: #fff; color: #222; }
+.blue-box { color: #409eff; z-index: 9999; div { section { span { } } } }
+```

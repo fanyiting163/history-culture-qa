@@ -1,0 +1,107 @@
+---
+description: Vue 单文件组件 UI 规范；仅约束 frontend/
+globs:
+  - frontend/**/*.vue
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 下的前端编码。
+- **不约束** `backend/`、`scripts/`、`docs/`、`data/` 以及 Python / FastAPI / 数据库相关改动。
+- 处理后端任务时忽略本规则。
+
+# Vue 单文件组件规则
+
+## 基本要求
+- 本规则仅作用于 `frontend/**/*.vue`，不修改 backend。
+- 优先使用 `<script setup lang="ts">` 与 Vue 3 Composition API。
+- 在【深入组件】【逻辑复用】上请遵循最新的VUE框架给出的语法糖
+- 模板、脚本、样式保持职责清晰；页面组件负责渲染和交互编排，复杂业务逻辑下沉到 hooks 或 application 层。
+- 遵循 `common.mdc` 的命名要求：变量使用驼峰，函数使用动词加名词。
+
+## 与 DDD 分层关系
+- `.vue` 文件只能直接消费 hooks 或页面级展示数据，不应直接编写领域规则、接口请求细节或复杂数据转换。
+- 推荐调用链：`View(.vue)` -> `useXxx` -> `XxxService` -> `Command/Query` -> `Client`。
+- 表单校验、金额计算、购物车规则、权限判断等业务逻辑应下沉到 hooks、application 或 domain 相关模块。
+- `.vue` 中只保留必要的 UI 状态，例如 `loading`、`errorMessage`、选中项、弹窗显隐和当前表单数据。
+
+## Element Plus 与模板
+- 交互组件优先使用 Element Plus，例如 `el-button`、`el-input`、`el-form`、`el-table`、`el-empty`。
+- 页面骨架可使用 Element Plus 布局组件，也可使用语义化 HTML 标签；选择标准是结构清晰、可访问性好、样式一致。
+- `v-for` 必须提供稳定的 `key`；避免使用数组索引作为 key，除非列表完全静态。
+- 复杂条件渲染应通过计算属性或 hooks 输出简洁状态，避免模板里堆叠复杂表达式。
+- 同一页面内 Element Plus 组件的 `size` 应保持统一；确需差异时应有明确层级或业务原因。
+
+## TypeScript 与状态
+- Props、Emits、外部数据类型必须显式声明；避免使用 `any`，无法确定时优先用 `unknown` 后再收窄。
+- `ref`、`reactive`、`computed` 在类型不明显时补充泛型或返回类型。
+- 异步操作应维护 `loading`、`errorMessage` 等页面状态，并在 UI 中给出反馈。
+- 不在模板中直接访问深层可空字段；使用可选链、默认值或计算属性整理后再渲染。
+
+## 组件拆分
+- 页面级组件负责数据获取、事件编排和路由上下文；子组件优先做展示，通过 props 接收数据，通过 emits 抛出事件。
+- 单个 `.vue` 应根据功能项拆分成多个子组件。
+- 局部组件放在当前页面目录的 `components/` 下；跨页面复用组件再提升到公共组件目录。
+- 子组件不要反向依赖页面级 hook；共享行为应沉淀为独立 hook。
+- 单个 `.vue` 代码行数尽量不要超过500行，如超过根据功能来拆分子组件。
+
+## 样式组织
+- `<style>` 默认使用 `scoped`；全局样式只能放在统一入口、主题文件或明确的公共样式文件。
+- Vue 内联样式块必须遵守 `.cursor/rules/web-DDD/ui/style.mdc`。
+- 文字排版遵循 1.1 规范：重点主数据用 `.app-text-key-data`，小标题用 `.app-text-subtitle`，正文用 `.app-text-content`；或通过 `var(--app-font-size-*)`、`var(--app-font-weight-*)`、`var(--app-line-height-*)` 组合。
+- class 命名语义化，描述业务结构，不以颜色、尺寸或展示效果命名。
+- 满足以下任一条件时，将样式抽离到当前页面目录的 `styles/` 文件夹：
+  - 包含较多 `@keyframes`、复杂动画或长段响应式样式。
+  - `<style>` 内容明显影响单文件可读性。
+  - 多个同级页面组件需要共享局部样式。
+- 抽离样式文件名与组件名保持一致，例如 `UserProfile.vue` 对应 `styles/UserProfile.less`。
+- 引入抽离样式时保留 `scoped`，例如 `<style scoped lang="less" src="./styles/UserProfile.less"></style>`。
+
+## 代码安全
+- 禁止在模板中使用 `v-html`，禁止直接操作 `innerHTML` / `outerHTML`。
+- 必须渲染外部 HTML 时，经 DOMPurify 消毒后使用 `@/framework/dom` 的 `htmlToVNodes`。
+- 用户/API 内容默认文本插值 `{{ }}` 展示，不当 HTML 解析。
+- 禁止将不可信数据绑定到 `href`、`src`、`style` 或事件属性；`target="_blank"` 须加 `rel="noopener noreferrer"`。
+- 禁止 `eval`、`new Function` 及 `javascript:` / `data:` 协议链接。
+
+
+
+## 推荐示例
+
+```vue
+<script setup lang="ts">
+import { ElMessage } from 'element-plus';
+import { useUserInfo } from '@/framework/food-delivery/user';
+import UserProfileCard from './components/UserProfileCard.vue';
+
+type Props = {
+  userId: number;
+};
+
+const props = defineProps<Props>();
+const { user, loading, errorMessage, queryUser } = useUserInfo({ id: props.userId });
+
+async function handleRefreshUser(): Promise<void> {
+  try {
+    await queryUser({ id: props.userId });
+  } catch {
+    ElMessage.error('获取用户信息失败');
+  }
+}
+</script>
+
+<template>
+  <el-card class="user-profile-page" v-loading="loading">
+    <user-profile-card v-if="user" :user="user" @refresh="handleRefreshUser" />
+    <el-alert v-else-if="errorMessage" type="error" :title="errorMessage" show-icon />
+    <el-empty v-else description="暂无用户信息" />
+  </el-card>
+</template>
+
+<style scoped lang="less">
+.user-profile-page {
+  min-height: 240px;
+}
+</style>
+```

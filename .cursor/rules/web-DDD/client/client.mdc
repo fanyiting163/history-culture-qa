@@ -1,0 +1,139 @@
+---
+description: 前端 Client 层构建规则；仅约束 frontend/
+globs:
+  - frontend/**/client/**/*
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 下的前端编码。
+- **不约束** `backend/`、`scripts/`、`docs/`、`data/` 以及 Python / FastAPI / 数据库相关改动。
+- 处理后端任务时忽略本规则。
+
+# Client层构建规则
+
+## 基本规则
+- HTTP 调用优先使用本项目 `frontend/src/api/http.ts`（axios，baseURL 为 `/api`）；若尚无 framework HttpRequest，不要引入源项目 `@hisi/fetch-request`
+- 扫描与生成范围限定在 `frontend/` 内的 client 目录
+- 先根据工程模块名称 `${module}` 扫描目录，如果不知道工程模块名称，则提醒用户告知, 不做后续操作
+- 获取到目录后，在 client 下进行构建，不要超出这个目录范围
+- 生成完成后需要用户检查，不要有其他的动作
+- 从代码模版中找到对应模版参考，根据实际业务调整
+- 不清楚业务逻辑不要乱生成代码，可以先生成 method 但不填充业务逻辑进行占位
+
+## 目录结构
+```
+client/
+```
+
+## 命名规范
+- **ApiClient接口**: 以业务概念+ApiClient命名 (如: DeviceApiClient, UserApiClient)
+
+
+## 代码模板
+
+### ApiClient接口模板
+```typescript
+import type { Create${module}Co } from '../../application/co/Create${module}Co';
+import type { Update${module}Co } from '../../application/co/Update${module}Co';
+import type { ${module}QueryCo } from '../../application/co/${module}QueryCo';
+import { httpRequest } from '@/framework/message/HttpRequest';
+
+export class ${module}ApiClient {
+
+  private create${module}Url = '接口地址';
+  private update${module}Url = '接口地址';
+  private delete${module}Url = '接口地址';
+  private get${module}Url = '接口地址';
+
+  async create${module}(co: Create${module}Co): Promise<any> {
+    try {
+      const response = await httpRequest.post(this.create${module}Url, co);
+      const result = await response.data;
+      if (result && !result.successful) {
+        throw new Error(`创建失败: ${result.message}`);
+      }
+      return await result;
+    } catch (error) {
+      throw new Error(`创建失败: ${error}`);
+    }
+  }
+
+  async update${module}(co: Update${module}Co): Promise<any> {
+    try {
+      const response = await httpRequest.post(`${this.update${module}Url}/${co.id}`, co);
+      const result = await response.data;
+
+      if (result && !result.successful) {
+        throw new Error(`更新失败: ${result.message}`);
+      }
+
+      return await result;
+    } catch (error) {
+      throw new Error(`更新失败: ${error}`);
+    }
+  }
+
+  async delete${module}(id: number): Promise<void> {
+    try {
+      const response = await httpRequest.delete(`${this.delete${module}Url}/${id}`);
+      const result = await response.data;
+
+      if (result && !result.successful) {
+        throw new Error(`删除失败: ${result.message}`);
+      }
+      return result;
+    } catch (error) {
+      throw new Error(`删除失败: ${error}`);
+    }
+  }
+
+  async get${module}(query: ${module}QueryCo): Promise<any> {
+    try {
+      const response = await httpRequest.get(`${this.get${module}Url}`, query);
+      const result = await response.data;
+
+      if (result && !result.successful) {
+        throw new Error(`获取失败: ${result.message}`);
+      }
+      return await result;
+    } catch (error) {
+      throw new Error(`获取失败: ${error}`);
+    }
+  }
+
+}
+
+```
+
+## 构建指导
+
+###  ApiClient接口生成步骤
+1. 根据业务模块创建对应的ApiClient接口
+2. 定义业务方法，使用Promise作为返回类型
+3. 使用命令对象和查询对象作为参数
+4. 添加必要的注释说明
+
+
+
+### 查询对象生成步骤
+1. 创建查询对象类
+2. 添加查询条件属性
+3. 使用Swagger提供相应的md文件
+
+### 命名规范
+- **接口方法**: 使用动词+名词 (如: createUser, updateUser, getUserList)
+- **对象属性**: 使用驼峰命名 (如: userName, createTime)
+- **注解使用**: 统一使用Swagger3中提供的内容
+
+
+## 注意事项
+- Client层只负责接口定义和CO对象
+- 不包含具体业务逻辑实现
+- 使用统一的返回类型Result
+- 保持接口的简洁性和一致性
+- 确保API文档的完整性和准确性
+
+- 从代码模版中找到对应模版参考，根据实际业务调整
+- 不清楚业务逻辑不要乱生成代码，可以先生成 method 但不填充业务逻辑进行占位

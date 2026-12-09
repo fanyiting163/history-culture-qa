@@ -1,0 +1,21 @@
+---
+description: 前端通用基本原则；仅约束 frontend/ 编码
+globs:
+  - frontend/**/*
+alwaysApply: false
+---
+
+# 适用范围
+
+- **仅约束**本仓库 `frontend/` 下的前端编码（Vue / TypeScript / CSS 等）。
+- **不约束** `backend/`、`scripts/`、`docs/`、`data/` 以及任何 Python / FastAPI / 数据库相关改动。
+- 编辑或生成前端代码时必须遵守；处理后端任务时忽略本规则。
+
+# 规则
+
+- 不要有 emoji 符号。Please reply in a concise style. Avoid unnecessary repetition or filler language.
+- 代码命名都是驼峰命名规则
+- 函数名称使用动词+名词
+- 代码规范全部依据 Typescript 标准
+- 生成完成后不要进行总结，不要编译，只通知是否完成任务
+- 不需要另外生成 README.md 文件
