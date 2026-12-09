@@ -46,3 +46,9 @@ python scripts/ingest_tang.py
 每次运行的完整统计写在 `data/processed/ingest_stats.json`，重复诗的样本也在里面。
 
 OpenCC 按常用简体转换，一个繁体字对应多个简体字时（如「乾」「後」「發」）不看上下文，个别字可能转错，所以引用原文时以繁体字段为准。
+
+## 写入业务库
+
+PostgreSQL 17 跑在 Docker 容器 `hcqa-pg`（用户 / 密码 / 库名均为 `hcqa`，端口 `5432`）。ORM 表结构见 [corpus-scope.md](corpus-scope.md#业务库表orm)。
+
+下一步是：用 Alembic 建表 → 把 `data/processed/` 下三份 JSONL 导入 `poets` / `works` / `chunks` → 核对条数与上表一致。导入脚本尚未加入仓库。

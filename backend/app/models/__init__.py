@@ -1,1 +1,7 @@
-"""业务库 ORM。用户、文档、会话等表在登录与知识库阶段加入。"""
+"""业务库 ORM。"""
+
+from app.models.base import Base
+from app.models.corpus import Chunk, Poet, Work
+from app.models.user import User
+
+__all__ = ["Base", "Chunk", "Poet", "User", "Work"]
