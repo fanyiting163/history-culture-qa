@@ -29,10 +29,25 @@ Alembic `upgrade head` 已执行；`scripts/load_corpus.py` 已把 JSONL 导入 
 | --- | --- | --- | --- |
 | `poets` | `id` UUID | `name` / `name_trad` / `desc` / `desc_trad` | 与 `poets.jsonl` 一一对应；`name` 有索引 |
 | `works` | `id` UUID | `title` / `title_trad` / `author` / `author_trad` / `poet_id` / `paragraphs` / `paragraphs_trad` / `source_file` | 诗句数组用 JSONB；`poet_id` 可空（同名作者）；标题等用 Text |
-| `chunks` | `chunk_id` Text | `kind`（`work` / `poet_bio`）/ `work_id` / `poet_id` / `text` | bio chunk 无 `work_id`；`kind` 有检查约束 |
+| `chunks` | `chunk_id` Text | `kind`（`work` / `poet_bio`）/ `work_id` / `poet_id` / `text` / `is_core` | bio chunk 无 `work_id`；`kind` 有检查约束；`is_core` 标记核心检索子集 |
 | `users` | `id` UUID | `username` / `password_hash` / `role` / `created_at` | 登录用，不在语料 JSONL 里 |
 
 导入顺序应是 poets → works → chunks，以符合外键。导入后的目标条数与 [SOURCE.md](SOURCE.md#处理) 统计一致：作者 3,675、诗 57,603、chunk 60,172。
+
+## 核心检索子集
+
+全库保留。`scripts/select_core_corpus.py` 只把选中 chunk 的 `is_core` 标为 true，其余标为 false，默认 `--target-works 20000`。统计在 `data/processed/core_subset_stats.json`。
+
+候选是 `poet_id` 非空且正文非空的诗，共 54,774 首。「不详」「佚名」「无名氏」「缺名」以及无名僧、无名释、无名鬼、无名女鬼、南唐失名僧不参与。
+
+纳入顺序：
+
+1. 先按存诗量降序、作者名升序，完整纳入白居易、杜甫、李白、元稹、刘禹锡、王维、李商隐、杜牧、孟浩然、王昌龄、岑参、高适、韩愈、柳宗元、韦应物、贾岛的全部作品，共 11,888 首。
+2. 再按同样顺序补足其余诗人，直到 20,000 首。只有跨过上限的那一位按标题、作品 id 升序截断，其余入选诗人完整保留。当前截断的是皮日休（440/442）。
+
+选中诗作的 `work` chunk，以及这些诗人的 `poet_bio` chunk，标为 `is_core = true`。当前结果是 31 位诗人、20,000 首诗、20,030 个 chunk（诗 20,000 + 简介 30）。
+
+作者表里另有一条同名「韩愈」，只有 1 首诗、没有简介，也计进了 11,888。有简介的韩愈是 439 首。论文里的韩愈存诗量按 439 首写。简介 chunk 比诗人少 1，就是因为这条记录没有简介。
 
 ## 知识图谱
 
