@@ -10,6 +10,7 @@ __pycache__/
 .vscode/
 uploads/
 data/chroma/
+data/indexes/
 data/raw/
 data/processed/
 *.log
