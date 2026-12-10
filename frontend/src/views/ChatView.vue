@@ -11,7 +11,7 @@ onMounted(() => {
 
 <template>
   <section class="chat-page">
-    <h1>智能问答</h1>
+    <h1 class="app-text-key-data chat-page__title">智能问答</h1>
     <p class="chat-page__lead">这一阶段先确认前后端能连上。上传文档和向量回答在下一步接通。</p>
     <el-alert v-if="health" type="success" :closable="false" show-icon>
       {{ health.service }}已连通，当前阶段：{{ health.phase }}
@@ -30,6 +30,10 @@ onMounted(() => {
 <style scoped>
 .chat-page {
   max-width: 720px;
+}
+
+.chat-page__title {
+  margin: 0 0 8px;
 }
 
 .chat-page__lead {

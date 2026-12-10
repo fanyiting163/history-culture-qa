@@ -1,6 +1,6 @@
 <template>
   <section class="knowledge-page">
-    <h1>知识库</h1>
+    <h1 class="app-text-key-data knowledge-page__title">知识库</h1>
     <p class="knowledge-page__lead">
       上传、切分和入库走 `/api/documents`。接口已留在后端，这一步还不能写入向量库。
     </p>
@@ -13,6 +13,10 @@
 <style scoped>
 .knowledge-page {
   max-width: 720px;
+}
+
+.knowledge-page__title {
+  margin: 0 0 8px;
 }
 
 .knowledge-page__lead {

@@ -4,7 +4,7 @@ import ChatView from '../views/ChatView.vue'
 import KnowledgeView from '../views/KnowledgeView.vue'
 import GraphView from '../views/GraphView.vue'
 import AdminView from '../views/AdminView.vue'
-import LoginView from '../views/LoginView.vue'
+import LoginView from '../views/login/LoginView.vue'
 
 const router = createRouter({
   history: createWebHistory(),

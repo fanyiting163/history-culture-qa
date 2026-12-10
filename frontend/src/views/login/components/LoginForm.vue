@@ -1,101 +1,92 @@
 <script setup lang="ts">
-import axios from 'axios'
-import { ElMessage } from 'element-plus'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuth } from '../../hooks/useAuth'
-
-const router = useRouter()
-const { submitLogin, submitRegister } = useAuth()
-
-const username = ref('')
-const password = ref('')
-const rememberLogin = ref(true)
-const loading = ref(false)
-const errorMessage = ref('')
-
-function extractErrorMessage(error: unknown): string {
-  if (axios.isAxiosError(error)) {
-    const detail = error.response?.data?.detail
-    if (typeof detail === 'string') {
-      return detail
-    }
-    if (Array.isArray(detail) && detail.length > 0 && typeof detail[0]?.msg === 'string') {
-      return detail[0].msg
-    }
-  }
-  return '请求失败，请稍后重试'
+type Props = {
+  formTitle: string
+  submitLabel: string
+  username: string
+  password: string
+  rememberLogin: boolean
+  loading: boolean
+  errorMessage: string
+  isLoginMode: boolean
 }
 
-async function handleAuth(mode: 'login' | 'register'): Promise<void> {
-  const trimmedUsername = username.value.trim()
-  if (!trimmedUsername || !password.value) {
-    errorMessage.value = '请填写账号和密码'
-    return
-  }
+defineProps<Props>()
 
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    const payload = { username: trimmedUsername, password: password.value }
-    if (mode === 'login') {
-      await submitLogin(payload, rememberLogin.value)
-    } else {
-      await submitRegister(payload, rememberLogin.value)
-    }
-    await router.push('/chat')
-  } catch (error: unknown) {
-    errorMessage.value = extractErrorMessage(error)
-  } finally {
-    loading.value = false
-  }
+const emit = defineEmits<{
+  'update:username': [value: string]
+  'update:password': [value: string]
+  'update:rememberLogin': [value: boolean]
+  submit: []
+  switchToRegister: []
+  switchToLogin: []
+}>()
+
+function updateUsername(value: string): void {
+  emit('update:username', value)
 }
 
-function handleLogin(): void {
-  void handleAuth('login')
+function updatePassword(value: string): void {
+  emit('update:password', value)
 }
 
-function handleRegister(): void {
-  void handleAuth('register')
+function updateRememberLogin(value: string | number | boolean): void {
+  emit('update:rememberLogin', value === true)
 }
 
-function showForgotPassword(): void {
-  ElMessage.info('请联系管理员重置密码')
+function emitSubmit(): void {
+  emit('submit')
+}
+
+function emitSwitchToRegister(): void {
+  emit('switchToRegister')
+}
+
+function emitSwitchToLogin(): void {
+  emit('switchToLogin')
 }
 </script>
 
 <template>
   <section class="login-form">
-    <h2 class="login-form__title">欢迎登录</h2>
-    <el-form class="login-form__body" @submit.prevent="handleLogin">
+    <h2 class="login-form__title">{{ formTitle }}</h2>
+    <el-form class="login-form__body" @submit.prevent="emitSubmit">
       <el-form-item>
         <el-input
-          v-model="username"
+          :model-value="username"
           placeholder="账号"
           autocomplete="username"
           :disabled="loading"
+          @update:model-value="updateUsername"
         />
       </el-form-item>
       <el-form-item>
         <el-input
-          v-model="password"
+          :model-value="password"
           type="password"
           placeholder="密码"
           show-password
           autocomplete="current-password"
           :disabled="loading"
+          @update:model-value="updatePassword"
         />
       </el-form-item>
-      <el-checkbox v-model="rememberLogin" class="login-form__remember" :disabled="loading">
+      <el-checkbox
+        :model-value="rememberLogin"
+        class="login-form__remember"
+        :disabled="loading"
+        @update:model-value="updateRememberLogin"
+      >
         记住登录状态
       </el-checkbox>
       <el-button class="login-form__submit" native-type="submit" :loading="loading">
-        登 录
+        {{ submitLabel }}
       </el-button>
       <p v-if="errorMessage" class="login-form__error">{{ errorMessage }}</p>
       <div class="login-form__links">
-        <el-button link :disabled="loading" @click="showForgotPassword">忘记密码?</el-button>
-        <el-button link :disabled="loading" @click="handleRegister">注册新账号</el-button>
+        <el-button v-if="isLoginMode" link :disabled="loading" @click="emitSwitchToRegister">
+          注册新账号
+        </el-button>
+        <el-button v-else link :disabled="loading" @click="emitSwitchToLogin">返回登录</el-button>
       </div>
     </el-form>
   </section>

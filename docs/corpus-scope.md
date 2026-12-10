@@ -23,7 +23,7 @@
 
 对应代码在 `backend/app/models/`，迁移在 `backend/migrations/versions/21ee30905463_corpus_and_users.py`。连接串见仓库根目录 `.env` 的 `DATABASE_URL`（默认连 Docker 容器 `hcqa-pg`）。
 
-Alembic `upgrade head` 已执行；`scripts/load_corpus.py` 已把 JSONL 导入 `poets` / `works` / `chunks` 并核对通过（3,675 / 57,603 / 60,172）。`users` 仍为空（等注册登录）。
+Alembic `upgrade head` 已执行；`scripts/load_corpus.py` 已把 JSONL 导入 `poets` / `works` / `chunks` 并核对通过（3,675 / 57,603 / 60,172）；`users` 已接通注册、登录与 `/api/me`。
 
 | 表 | 主键 | 主要字段 | 说明 |
 | --- | --- | --- | --- |

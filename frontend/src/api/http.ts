@@ -28,8 +28,3 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-export interface HealthResponse {
-  status: string
-  service: string
-  phase: string
-}

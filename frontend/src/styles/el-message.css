@@ -1,0 +1,35 @@
+.el-message {
+  background-color: var(--el-message-bg-color);
+  border-color: var(--el-message-border-color);
+  color: var(--el-message-text-color);
+}
+
+.el-message--primary {
+  background-color: var(--el-message-primary-bg-color);
+  border-color: var(--el-message-primary-border-color);
+  color: var(--el-message-primary-text-color);
+}
+
+.el-message--success {
+  background-color: var(--el-message-success-bg-color);
+  border-color: var(--el-message-success-border-color);
+  color: var(--el-message-success-text-color);
+}
+
+.el-message--warning {
+  background-color: var(--el-message-warning-bg-color);
+  border-color: var(--el-message-warning-border-color);
+  color: var(--el-message-warning-text-color);
+}
+
+.el-message--error {
+  background-color: var(--el-message-error-bg-color);
+  border-color: var(--el-message-error-border-color);
+  color: var(--el-message-error-text-color);
+}
+
+.el-message--info {
+  background-color: var(--el-message-info-bg-color);
+  border-color: var(--el-message-info-border-color);
+  color: var(--el-message-info-text-color);
+}

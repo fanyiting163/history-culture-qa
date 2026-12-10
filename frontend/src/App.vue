@@ -7,6 +7,7 @@ const route = useRoute()
 const router = useRouter()
 const { loggedIn, user, logoutUser, loadCurrentUser } = useAuth()
 const isLogin = computed(() => route.path === '/login')
+const displayName = computed(() => user.value?.username || '已登录')
 const avatarText = computed(() => user.value?.username?.slice(0, 1).toUpperCase() || 'U')
 
 const menus = [
@@ -45,7 +46,7 @@ onMounted(() => {
           v-if="loggedIn"
           :size="28"
           class="app-shell__avatar"
-          :title="user?.username || '已登录'"
+          :title="displayName"
         >
           {{ avatarText }}
         </el-avatar>

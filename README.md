@@ -1,6 +1,6 @@
 # 历史文化智能问答系统
 
-基于 RAG 与知识图谱的毕设项目。当前进度：语料已清洗成 JSONL；PostgreSQL（Docker `hcqa-pg`）已建表并导入语料（poets 3,675 / works 57,603 / chunks 60,172）。JWT 登录还没做；向量问答与图谱仍返回 501。
+基于 RAG 与知识图谱的毕设项目。当前进度：语料已清洗成 JSONL；PostgreSQL（Docker `hcqa-pg`）已建表并导入语料（poets 3,675 / works 57,603 / chunks 60,172）；注册、登录、JWT 鉴权（`/api/me`）与前端登录页已接通。向量问答与图谱仍返回 501。
 
 ## 语料
 
@@ -86,7 +86,7 @@ npm install
 npm run dev
 ```
 
-打开 <http://localhost:5173>。开发服务器把 `/api` 代理到 `8000`。
+打开 <http://localhost:5173>（默认进入 `/login`，登录成功后跳转 `/chat`）。开发服务器把 `/api` 代理到 `8000`。
 
 ### 5. 语料 JSONL 与导入
 
@@ -102,7 +102,6 @@ npm run dev
 
 ## 这一阶段还没有的能力
 
-- 注册登录和 JWT（`/api/me` 仍返回 501）
 - 文档上传、切分、向量库
 - 流式问答
 - 图谱查询
